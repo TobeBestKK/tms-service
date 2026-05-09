@@ -1,0 +1,22 @@
+package com.lk.tms;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * @Author: LK
+ * @Package: com.lk.tms
+ * @Project: tms-service
+ * @ClassName: UserSvcApplication
+ * @Date: 2026/5/9 01:24
+ * @FileEffect: 描述该文件的作用（可根据自己内容填写）
+ */
+
+@SpringBootApplication
+@MapperScan("com.lk.tms.*.mapper")
+public class UserSvcApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(UserSvcApplication.class, args);
+    }
+}

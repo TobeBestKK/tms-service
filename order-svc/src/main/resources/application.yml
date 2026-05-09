@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: tms
+  datasource:
+    url: jdbc:mysql://localhost:3306/tms
+    username: root
+    password: abcd1234
+app:
+  secret: G2T3a84UB48uq
+server:
+  port: 8081
