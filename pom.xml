@@ -20,6 +20,8 @@
         <module>database</module>
         <module>user-api</module>
         <module>order-svc</module>
+        <module>file-svc</module>
+        <module>file-svc</module>
     </modules>
 
     <properties>

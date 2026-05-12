@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: tms-file
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      username: nacos
+      password: nacos1234
+      config:
+        file-extension: yml
+        namespace: 0701cfe5-4c62-4e3a-8d32-3c6e3787c432
+  config:
+    import:
+      - nacos:jdbc
+
+mybatis-flex:
+  mapper-locations: classpath*:mapper/**/*.xml
+
+server:
+  port: 8083
+
+minio:
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: tms-files
+
+knife4j:
+  enable: true

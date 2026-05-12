@@ -1,6 +1,6 @@
 spring:
   application:
-    name: tms
+    name: tms-user
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
@@ -15,3 +15,8 @@ spring:
       - nacos:role
 server:
   port: 8082
+
+jwt:
+  public-key-location: classpath:app.pub
+  private-key-location: classpath:app.key
+  expire-minutes: 30

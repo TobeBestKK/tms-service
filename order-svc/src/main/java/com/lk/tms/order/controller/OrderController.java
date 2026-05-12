@@ -4,9 +4,14 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.lk.tms.common.ApiResponse;
+import com.lk.tms.order.pojo.dto.OrderPageDTO;
 import com.lk.tms.order.pojo.dto.OrderSyncDTO;
+import com.lk.tms.order.pojo.vo.OrderDetailVO;
 import com.lk.tms.order.service.OrderService;
+import com.mybatisflex.core.paginate.Page;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +20,7 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 
+@Tag(name = "订单管理")
 @RestController
 @RequestMapping("/v1/order")
 public class OrderController {
@@ -41,6 +47,25 @@ public class OrderController {
             return ApiResponse.failure("签名错误");
         }
         orderService.sync(dto);
+        return ApiResponse.ok();
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "分页查询订单")
+    public ApiResponse<Page<OrderDetailVO>> page(@Valid OrderPageDTO dto) {
+        return ApiResponse.ok(orderService.page(dto));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "查询订单详情")
+    public ApiResponse<OrderDetailVO> detail(@PathVariable Integer id) {
+        return ApiResponse.ok(orderService.detail(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除订单（逻辑删除）")
+    public ApiResponse<Void> delete(@PathVariable Integer id) {
+        orderService.delete(id);
         return ApiResponse.ok();
     }
 }

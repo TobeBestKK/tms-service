@@ -22,4 +22,10 @@ public interface DriverService extends IService<Driver> {
     void add(AddDriverDTO dto);
 
     Page<DriverVO> page(DriverPageDTO dto);
+
+    DriverVO detail(Integer id);
+
+    void update(Integer id, AddDriverDTO dto);
+
+    void delete(Integer id);
 }

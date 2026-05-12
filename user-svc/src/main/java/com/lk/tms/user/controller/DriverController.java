@@ -41,4 +41,24 @@ public class DriverController {
     public ApiResponse<Page<DriverVO>> page(@Valid DriverPageDTO dto) {
         return ApiResponse.ok(driverService.page(dto));
     }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "查询司机详情")
+    public ApiResponse<DriverVO> detail(@PathVariable Integer id) {
+        return ApiResponse.ok(driverService.detail(id));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "更新司机信息")
+    public ApiResponse<Void> update(@PathVariable Integer id, @Valid @RequestBody AddDriverDTO dto) {
+        driverService.update(id, dto);
+        return ApiResponse.ok();
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除司机（逻辑删除）")
+    public ApiResponse<Void> delete(@PathVariable Integer id) {
+        driverService.delete(id);
+        return ApiResponse.ok();
+    }
 }

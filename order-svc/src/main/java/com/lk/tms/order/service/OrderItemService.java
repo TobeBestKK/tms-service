@@ -3,6 +3,8 @@ package com.lk.tms.order.service;
 import com.lk.tms.order.entity.OrderItem;
 import com.mybatisflex.core.service.IService;
 
+import java.util.List;
+
 /**
  * @Author: LK
  * @Package: com.lk.tms.order.service
@@ -14,4 +16,5 @@ import com.mybatisflex.core.service.IService;
 
 public interface OrderItemService extends IService<OrderItem> {
 
+    List<OrderItem> listByOrderCode(String orderCode);
 }
