@@ -21,13 +21,18 @@
         <module>user-api</module>
         <module>order-svc</module>
         <module>file-svc</module>
-        <module>file-svc</module>
+        <module>logistics-svc</module>
+        <module>order-api</module>
+        <module>file-api</module>
     </modules>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <mybatis-flex.version>1.11.6</mybatis-flex.version>
+        <org.mapstruct.version>1.6.3</org.mapstruct.version>
     </properties>
 
 </project>

@@ -1,6 +1,6 @@
 spring:
   application:
-    name: tms-order
+    name: tms-order-svc
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
@@ -17,3 +17,17 @@ app:
   secret: G2T3a84UB48uq
 server:
   port: 8081
+dubbo:
+  registry:
+    address: nacos://127.0.0.1:8848
+    username: nacos
+    password: nacos1234
+  protocol:
+    port: 50051
+seata:
+  service:
+    grouplist:
+      default: localhost:8091
+    vgroup-mapping:
+      tms-group: default
+  tx-service-group: tms-group
