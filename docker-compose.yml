@@ -1,0 +1,211 @@
+services:
+  # ==========================================
+  # 基础设施
+  # ==========================================
+
+  mysql:
+    image: mysql:8.0
+    container_name: tms-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      MYSQL_DATABASE: tms
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./sql/init-data.sql:/docker-entrypoint-initdb.d/02-init-data.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nacos:
+    image: nacos/nacos-server:v2.5.1
+    container_name: tms-nacos
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: ""
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: tms-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    container_name: tms-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # 微服务（需要先 mvn clean package 编译）
+  # ==========================================
+
+  gateway:
+    build:
+      context: ../gateway-service
+      dockerfile: Dockerfile
+    container_name: tms-gateway
+    ports:
+      - "9090:9000"
+    depends_on:
+      nacos:
+        condition: service_healthy
+    environment:
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+    restart: on-failure
+
+  user-svc:
+    build:
+      context: .
+      dockerfile: user-svc/Dockerfile
+    container_name: tms-user-svc
+    ports:
+      - "8082:8082"
+      - "50050:50050"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+      SPRING_RABBITMQ_HOST: rabbitmq
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+    restart: on-failure
+
+  order-svc:
+    build:
+      context: .
+      dockerfile: order-svc/Dockerfile
+    container_name: tms-order-svc
+    ports:
+      - "8081:8081"
+      - "50051:50051"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+      SPRING_RABBITMQ_HOST: rabbitmq
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+    restart: on-failure
+
+  logistics-svc:
+    build:
+      context: .
+      dockerfile: logistics-svc/Dockerfile
+    container_name: tms-logistics-svc
+    ports:
+      - "8083:8083"
+      - "50053:50053"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+      SPRING_RABBITMQ_HOST: rabbitmq
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+    restart: on-failure
+
+  site-svc:
+    build:
+      context: .
+      dockerfile: site-svc/Dockerfile
+    container_name: tms-site-svc
+    ports:
+      - "8084:8084"
+      - "50054:50054"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+    restart: on-failure
+
+  file-svc:
+    build:
+      context: .
+      dockerfile: file-svc/Dockerfile
+    container_name: tms-file-svc
+    ports:
+      - "8085:8085"
+      - "50052:50052"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tms
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-abcd1234}
+      SPRING_CLOUD_NACOS_SERVERADDR: nacos:8848
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+      MINIO_ENDPOINT: http://minio:9000
+    restart: on-failure
+
+volumes:
+  mysql-data:
+  minio-data:

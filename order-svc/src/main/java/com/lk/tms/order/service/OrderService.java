@@ -15,5 +15,13 @@ public interface OrderService extends IService<Order> {
     OrderDetailVO detail(Integer id);
 
     void delete(Integer id);
+
+    /**
+     * 更新订单状态。
+     *
+     * @param id     订单ID
+     * @param status 新状态
+     */
+    void updateStatus(Integer id, String status);
 }
 

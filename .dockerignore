@@ -1,0 +1,7 @@
+**/.git/
+**/.idea/
+**/*.iml
+**/.mvn/
+**/docker-compose*.yml
+**/Dockerfile
+**/.DS_Store

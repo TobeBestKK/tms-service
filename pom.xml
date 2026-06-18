@@ -24,6 +24,8 @@
         <module>logistics-svc</module>
         <module>order-api</module>
         <module>file-api</module>
+        <module>ai-svc</module>
+        <module>site-svc</module>
     </modules>
 
     <properties>

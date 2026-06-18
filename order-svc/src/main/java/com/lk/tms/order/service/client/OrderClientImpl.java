@@ -7,8 +7,7 @@ import io.seata.spring.annotation.GlobalTransactional;
 import org.apache.dubbo.config.annotation.DubboService;
 
 /**
- * @author lk
- * @since 2026-05-14
+ * 订单客户端实现，提供订单相关的 Dubbo 服务。
  */
 @DubboService
 public class OrderClientImpl implements OrderClient {
@@ -28,5 +27,29 @@ public class OrderClientImpl implements OrderClient {
         order.setId(orderId);
         order.setOrderStatus(status);
         orderService.updateById(order);
+    }
+
+    @Override
+    public OrderBasicInfo getOrderBasicInfo(Integer orderId) {
+        if (orderId == null) {
+            throw new IllegalArgumentException("orderId must not be null");
+        }
+        Order order = orderService.getById(orderId);
+        if (order == null || Boolean.TRUE.equals(order.getIsDelete())) {
+            return null;
+        }
+
+        OrderBasicInfo info = new OrderBasicInfo();
+        info.setId(order.getId());
+        info.setOrderCode(order.getOrderCode());
+        info.setCustomer(order.getCustomer());
+        info.setOrderStatus(order.getOrderStatus());
+        info.setCarrierCompany(order.getCarrierCompany());
+        info.setDeliveryDate(order.getDeliveryDate());
+        info.setDeliveryProvince(order.getDeliveryProvince());
+        info.setDeliveryCity(order.getDeliveryCity());
+        info.setDeliveryDistrict(order.getDeliveryDistrict());
+        info.setDeliveryAddress(order.getDeliveryAddress());
+        return info;
     }
 }

@@ -1,0 +1,2 @@
+com.lk.tms.common.WebConfig
+com.lk.tms.common.mq.RabbitMqConfig

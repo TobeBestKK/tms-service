@@ -1,0 +1,11 @@
+# Nacos DataId: role
+# Group: DEFAULT_GROUP
+# 描述: 角色配置
+
+role:
+  admin:
+    role-id: 1
+    role-name: 管理员
+  driver:
+    role-id: 2
+    role-name: 司机

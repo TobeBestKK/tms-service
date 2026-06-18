@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken;
 import com.lk.tms.common.ApiResponse;
 import com.lk.tms.order.pojo.dto.OrderPageDTO;
 import com.lk.tms.order.pojo.dto.OrderSyncDTO;
+import com.lk.tms.order.pojo.dto.UpdateOrderStatusDTO;
 import com.lk.tms.order.pojo.vo.OrderDetailVO;
 import com.lk.tms.order.service.OrderService;
 import com.mybatisflex.core.paginate.Page;
@@ -36,14 +37,14 @@ public class OrderController {
     @PostMapping("/sync")
     @Operation(summary = "订单数据同步")
     public ApiResponse<Void> sync(@RequestBody OrderSyncDTO dto,
-                                  @RequestParam("appKey") String appKey,
-                                  @RequestParam("sign") String sign) {
+                                  @RequestParam("appKey") String key,
+                                  @RequestParam("signature") String signature) {
         String json = GSON.toJson(dto);
         TreeMap<String, Object> map = GSON.fromJson(json, TypeToken.get(TreeMap.class).getType());
         json = GSON.toJson(map);
-        String text = appKey + json + secret;
+        String text = key + json + secret;
         String md5 = DigestUtils.md5DigestAsHex(text.getBytes());
-        if (!Objects.equals(sign, md5)) {
+        if (!Objects.equals(signature, md5)) {
             return ApiResponse.failure("签名错误");
         }
         orderService.sync(dto);
@@ -66,6 +67,13 @@ public class OrderController {
     @Operation(summary = "删除订单（逻辑删除）")
     public ApiResponse<Void> delete(@PathVariable Integer id) {
         orderService.delete(id);
+        return ApiResponse.ok();
+    }
+
+    @PutMapping("/{id}/status")
+    @Operation(summary = "更新订单状态")
+    public ApiResponse<Void> updateStatus(@PathVariable Integer id, @Valid @RequestBody UpdateOrderStatusDTO dto) {
+        orderService.updateStatus(id, dto.getNewStatus());
         return ApiResponse.ok();
     }
 }

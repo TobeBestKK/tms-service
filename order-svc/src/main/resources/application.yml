@@ -1,29 +1,39 @@
 spring:
   application:
     name: tms-order-svc
+  datasource:
+    url: jdbc:mysql://localhost:3306/tms
+    username: root
+    password: abcd1234
   cloud:
     nacos:
-      server-addr: 127.0.0.1:8848
-      username: nacos
-      password: nacos1234
+      server-addr: ${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
       config:
         file-extension: yml
-        namespace: 0701cfe5-4c62-4e3a-8d32-3c6e3787c432
+      discovery:
+        enabled: true
   config:
     import:
-      - nacos:jdbc
-      - nacos:order
+      - optional:nacos:jdbc
+      - optional:nacos:order
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+
 app:
   secret: G2T3a84UB48uq
+
 server:
   port: 8081
+
 dubbo:
   registry:
-    address: nacos://127.0.0.1:8848
-    username: nacos
-    password: nacos1234
+    address: nacos://${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
   protocol:
     port: 50051
+
 seata:
   service:
     grouplist:

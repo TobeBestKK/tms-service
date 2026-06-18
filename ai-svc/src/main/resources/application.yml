@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: tms-ai-svc
+  datasource:
+    url: jdbc:mysql://localhost:3306/tms
+    username: root
+    password: abcd1234
+  ai:
+    model:
+      embedding: openai
+      chat: deepseek
+    deepseek:
+      base-url: https://api.deepseek.com
+      api-key:
+      chat:
+        model: deepseek-v4-pro
+    openai:
+      api-key:
+      base-url: https://ark.cn-beijing.volces.com/api/v3
+      embedding:
+        model: doubao-embedding-text-240515
+    vectorstore:
+      qdrant:
+        collection-name: tms
+        initialize-schema: true
+server:
+  port: 8084

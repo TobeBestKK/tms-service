@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: tms-site-svc
+  datasource:
+    url: jdbc:mysql://localhost:3306/tms
+    username: root
+    password: abcd1234
+  cloud:
+    nacos:
+      server-addr: ${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
+      config:
+        file-extension: yml
+      discovery:
+        enabled: true
+  config:
+    import:
+      - optional:nacos:jdbc
+
+server:
+  port: 8084
+
+dubbo:
+  registry:
+    address: nacos://${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
+  protocol:
+    port: 50054

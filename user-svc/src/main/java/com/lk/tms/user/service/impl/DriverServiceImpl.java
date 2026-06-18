@@ -1,6 +1,6 @@
 package com.lk.tms.user.service.impl;
 
-import com.lk.tms.common.autoconfig.RoleProperties;
+import com.lk.tms.user.config.RoleProperties;
 import com.lk.tms.user.converter.DriverConverter;
 import com.lk.tms.user.entity.Driver;
 import com.lk.tms.user.entity.User;
@@ -22,12 +22,7 @@ import org.springframework.util.StringUtils;
 import java.util.Objects;
 
 /**
- * @Author: LK
- * @Package: com.lk.tms.user.service.impl
- * @Project: tms
- * @ClassName: DriverServiceImpl
- * @Date: 2026/4/15 17:15
- * @FileEffect: 描述该文件的作用（可根据自己内容填写）
+ * 司机服务实现类。
  */
 
 @Service
@@ -58,7 +53,8 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, Driver> impleme
         Driver driver = DriverConverter.INSTANCE.fromDTO(dto);
         save(driver);
         Long userId = dto.getUserId().longValue();
-        UserRole userRole = new UserRole(userId, roleProperties.getDriver().getRoleId());
+        Long roleId = roleProperties.getDriver().getRoleId().longValue();
+        UserRole userRole = new UserRole(userId, roleId);
         userRoleService.save(userRole);
     }
 

@@ -5,15 +5,31 @@ spring:
     url: jdbc:mysql://localhost:3306/tms
     username: root
     password: abcd1234
+  cloud:
+    nacos:
+      server-addr: ${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
+      config:
+        file-extension: yml
+      discovery:
+        enabled: true
+  config:
+    import:
+      - optional:nacos:jdbc
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+
 server:
   port: 8083
+
 dubbo:
   registry:
-    address: nacos://localhost:8848
-    username: nacos
-    password: nacos1234
+    address: nacos://${SPRING_CLOUD_NACOS_SERVERADDR:127.0.0.1:8848}
   protocol:
     port: 50053
+
 seata:
   service:
     grouplist:

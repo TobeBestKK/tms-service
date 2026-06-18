@@ -1,0 +1,6 @@
+# Nacos DataId: order
+# Group: DEFAULT_GROUP
+# 描述: 订单服务业务配置
+
+app:
+  secret: G2T3a84UB48uq

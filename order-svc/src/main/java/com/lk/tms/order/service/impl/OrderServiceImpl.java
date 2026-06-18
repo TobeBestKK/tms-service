@@ -7,8 +7,10 @@ import com.lk.tms.order.entity.OrderItem;
 import com.lk.tms.order.mapper.OrderMapper;
 import com.lk.tms.order.pojo.dto.OrderPageDTO;
 import com.lk.tms.order.pojo.dto.OrderSyncDTO;
+import com.lk.tms.order.pojo.dto.OrderSyncNotifyMessage;
 import com.lk.tms.order.pojo.vo.OrderDetailVO;
 import com.lk.tms.order.service.OrderItemService;
+import com.lk.tms.order.service.OrderMessageService;
 import com.lk.tms.order.service.OrderService;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -23,9 +25,11 @@ import java.util.Objects;
 @Service
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements OrderService {
     private final OrderItemService orderItemService;
+    private final OrderMessageService orderMessageService;
 
-    public OrderServiceImpl(OrderItemService orderItemService) {
+    public OrderServiceImpl(OrderItemService orderItemService, OrderMessageService orderMessageService) {
         this.orderItemService = orderItemService;
+        this.orderMessageService = orderMessageService;
     }
 
     @Override
@@ -35,6 +39,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         save(order);
         List<OrderItem> list = OrderItemConverter.INSTANCE.fromSyncDTOs(dto.getItems());
         orderItemService.saveBatch(list);
+
+        // 订单同步成功后，发送消息通知其他服务
+        OrderSyncNotifyMessage message = OrderSyncNotifyMessage.builder()
+                .orderId(order.getId())
+                .orderCode(order.getOrderCode())
+                .orderStatus(order.getOrderStatus())
+                .build();
+        orderMessageService.sendOrderSyncNotify(message);
     }
 
     @Override
@@ -130,6 +142,45 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
             List<Integer> itemIds = items.stream().map(OrderItem::getId).toList();
             orderItemService.removeByIds(itemIds);
         }
+    }
+
+    @Override
+    @Transactional
+    public void updateStatus(Integer id, String status) {
+        Objects.requireNonNull(id, "订单ID不能为空");
+        Objects.requireNonNull(status, "订单状态不能为空");
+
+        Order order = getById(id);
+        if (order == null || Boolean.TRUE.equals(order.getIsDelete())) {
+            throw new IllegalArgumentException("订单不存在");
+        }
+
+        // 状态流转校验
+        String currentStatus = order.getOrderStatus();
+        if (!isValidTransition(currentStatus, status)) {
+            throw new IllegalArgumentException("不允许从[" + currentStatus + "]变更为[" + status + "]");
+        }
+
+        Order update = new Order();
+        update.setId(id);
+        update.setOrderStatus(status);
+        updateById(update);
+    }
+
+    /**
+     * 校验订单状态流转是否合法。
+     * 合法流转：已确认 → 已发货 → 运输中 → 已签收
+     */
+    private boolean isValidTransition(String current, String next) {
+        if (current == null || current.isBlank()) {
+            return "已确认".equals(next);
+        }
+        return switch (current) {
+            case "已确认" -> "已发货".equals(next);
+            case "已发货" -> "运输中".equals(next);
+            case "运输中" -> "已签收".equals(next);
+            default -> false;
+        };
     }
 }
 

@@ -1,0 +1,12 @@
+# Nacos DataId: jwt
+# Group: DEFAULT_GROUP
+# 描述: JWT 认证配置（网关使用）
+
+jwt:
+  public-key-location: classpath:app.pub
+  private-key-location: classpath:app.key
+  expire-minutes: 30
+
+app:
+  key: corinnekjd
+  secret: G2T3a84UB48uq

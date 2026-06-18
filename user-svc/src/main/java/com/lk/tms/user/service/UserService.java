@@ -1,12 +1,13 @@
 package com.lk.tms.user.service;
 
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.service.IService;
 import com.lk.tms.user.entity.User;
+import com.lk.tms.user.pojo.dto.LoginDTO;
 import com.lk.tms.user.pojo.dto.UserBindingDTO;
 import com.lk.tms.user.pojo.dto.UserQueryDTO;
 import com.lk.tms.user.pojo.dto.UserRegisterDTO;
 import com.lk.tms.user.pojo.vo.UserVO;
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.service.IService;
 
 public interface UserService extends IService<User> {
 
@@ -14,11 +15,7 @@ public interface UserService extends IService<User> {
 
     Integer register(UserRegisterDTO dto);
 
-    UserVO detail(Integer id);
+    void bind(UserBindingDTO dto);
 
-    boolean updateUser(Integer id, UserRegisterDTO dto);
-
-    boolean deleteUser(Integer id);
-
-    boolean bindContact(UserBindingDTO dto);
+    String login(LoginDTO dto);
 }
